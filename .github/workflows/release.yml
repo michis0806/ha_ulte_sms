@@ -1,0 +1,16 @@
+name: Publish v0.3.0
+on:
+  push:
+    tags: [v0.3.0]
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create v0.3.0 --verify-tag --title 'v0.3.0' --notes 'Adds LTE download, upload and total data usage sensors for the current usage cycle. The sensors use the cycle start reported by the device as the statistics reset time.'
