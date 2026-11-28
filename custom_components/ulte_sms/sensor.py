@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import (
@@ -15,6 +16,7 @@ from homeassistant.const import (
     SIGNAL_STRENGTH_DECIBELS,
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
     EntityCategory,
+    UnitOfInformation,
     UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant
@@ -125,6 +127,8 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     entities: list[SensorEntity] = [UlteSensor(entry, d) for d in SENSORS]
+    for key in ("download", "upload", "data_total"):
+        entities.append(UsageSensor(entry, key))
     entities.append(PhoneNumberSensor(entry))
     async_add_entities(entities)
 
@@ -145,6 +149,28 @@ class UlteSensor(UlteEntity, SensorEntity):
         if self.entity_description.attrs_fn is None:
             return None
         return self.entity_description.attrs_fn(self.coordinator)
+
+
+class UsageSensor(UlteEntity, SensorEntity):
+    """Bytes transferred in the cycle reported by the LTE firmware."""
+
+    _attr_device_class = SensorDeviceClass.DATA_SIZE
+    _attr_native_unit_of_measurement = UnitOfInformation.BYTES
+    _attr_suggested_unit_of_measurement = UnitOfInformation.MEGABYTES
+    _attr_state_class = SensorStateClass.TOTAL
+
+    def __init__(self, entry: UlteConfigEntry, key: str) -> None:
+        super().__init__(entry, key)
+        self._attr_translation_key = key
+        self._counter = key
+
+    @property
+    def native_value(self) -> int | None:
+        return getattr(self.coordinator.data, self._counter)
+
+    @property
+    def last_reset(self) -> datetime | None:
+        return self.coordinator.data.cycle_start
 
 
 class PhoneNumberSensor(UlteEntity, SensorEntity):

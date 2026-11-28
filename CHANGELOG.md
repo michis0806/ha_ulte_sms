@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 – 2026-11-28
+
+- Add LTE download, upload and total data usage sensors for the current usage cycle. Home Assistant uses the cycle start reported by the device as the statistics reset time.
+
 ## 0.2.2 – 2026-11-03
 
 - Re-authentication only uses the SSH host key whose fingerprint was shown

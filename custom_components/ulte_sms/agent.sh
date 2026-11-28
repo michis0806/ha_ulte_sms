@@ -116,6 +116,8 @@ status() {
     at 'AT+CREG?'
     at 'AT+CPMS="SM","SM","SM"'
     at 'AT!GSTATUS?' 10
+    echo "### USAGE"
+    printf '%s\n' '{"method":"get-usage"}' | timeout -t 3 uiwwand-ctl 2>/dev/null || :
 }
 
 case "$MODE" in

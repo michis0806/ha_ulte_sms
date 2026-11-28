@@ -83,6 +83,7 @@ with a password, a device impersonating the LTE device would receive it.
 |---|---|
 | Incoming SMS (event) | Event type `received`; attributes `sender`, `text`, `timestamp` (SMSC time), `parts`, `complete`, `receiver` |
 | SMS (notify) | Sends to the default recipients from the options; the title becomes the first line |
+| LTE download, LTE upload, Total LTE data usage | Bytes in the current firmware usage cycle, displayed in MB. The cycle start is reported as the statistics reset time. |
 | Signal strength (RSRP), Signal quality (RSRQ), SINR | LTE signal values (`AT!GSTATUS?`) |
 | Operator, Network type, Band, Registration | `AT+COPS?`, `AT+CEREG?`, band and bandwidth |
 | SMS on SIM | Messages currently stored; attributes capacity, waiting multipart parts, last delete error |

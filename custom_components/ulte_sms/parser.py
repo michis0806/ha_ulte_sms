@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
+import json
 import re
 
 # 3GPP TS 27.007 +CEREG/+CREG <stat>
@@ -52,6 +54,10 @@ class ModemStatus:
     temperature: int | None = None   # °C
     cell_id: str | None = None
     tac: str | None = None
+    download: int | None = None
+    upload: int | None = None
+    data_total: int | None = None
+    cycle_start: datetime | None = None
     sms_used: int | None = None
     sms_total: int | None = None
     extra: dict[str, str] = field(default_factory=dict)
@@ -183,9 +189,38 @@ def _parse_gstatus(lines: list[str], status: ModemStatus) -> None:
     status.tac = tac.split()[0] if tac else None
 
 
+def _parse_usage(payload: str, status: ModemStatus) -> None:
+    """Only publish counters with a valid reset time for HA statistics."""
+    try:
+        document = json.loads(payload)
+    except ValueError:
+        return
+    usage = document.get("result") if isinstance(document, dict) else None
+    if not isinstance(usage, dict):
+        return
+
+    def unsigned(key: str) -> int | None:
+        raw = str(usage.get(key))
+        return int(raw) if re.fullmatch(r"[0-9]{1,20}", raw) else None
+
+    timestamp = unsigned("timestamp-cycle-start")
+    if not timestamp:
+        return
+    try:
+        status.cycle_start = datetime.fromtimestamp(timestamp, timezone.utc)
+    except (ValueError, OverflowError, OSError):
+        return
+    status.download = unsigned("rx-total")
+    status.upload = unsigned("tx-total")
+    status.data_total = unsigned("sum-total")
+
+
 def parse_status(output: str) -> ModemStatus:
     sections = split_sections(output)
     status = ModemStatus()
+    usage_lines = section(sections, "USAGE")
+    if usage_lines:
+        _parse_usage("\n".join(usage_lines), status)
 
     csq = _response(section(sections, "AT+CSQ"), "+CSQ:")
     if csq:

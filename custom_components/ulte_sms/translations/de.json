@@ -159,6 +159,15 @@
       },
       "phone_number": {
         "name": "Rufnummer"
+      },
+      "download": {
+        "name": "LTE-Download"
+      },
+      "upload": {
+        "name": "LTE-Upload"
+      },
+      "data_total": {
+        "name": "LTE-Datenverbrauch gesamt"
       }
     }
   },

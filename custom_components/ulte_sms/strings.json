@@ -159,6 +159,15 @@
       },
       "phone_number": {
         "name": "Phone number"
+      },
+      "download": {
+        "name": "LTE download"
+      },
+      "upload": {
+        "name": "LTE upload"
+      },
+      "data_total": {
+        "name": "Total LTE data usage"
       }
     }
   },
